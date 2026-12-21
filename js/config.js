@@ -12,7 +12,7 @@ const WEDDING_CONFIG = {
     posterSrc: "assets/media/envelope-cover.webp",
     src: "assets/media/opening-reveal.mp4",
     openLabel: "Tap to Open Invitation",
-    fadeBeforeEndSeconds: 1.15,
+    fadeBeforeEndSeconds: 0.9,
   },
 
   audio: {

@@ -109,6 +109,7 @@ body.is-intro-active .scroll-wrapper {
   background: #1a0808;
   overflow: hidden;
   opacity: 1;
+  will-change: opacity, transform;
   transition:
     opacity 1.15s cubic-bezier(0.4, 0, 0.2, 1),
     transform 1.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -138,6 +139,7 @@ body.is-intro-active .scroll-wrapper {
   cursor: pointer;
   overflow: hidden;
   opacity: 1;
+  will-change: opacity;
   transition: opacity 0.4s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -167,6 +169,7 @@ body.is-intro-active .scroll-wrapper {
   border: 1.5px solid rgba(235, 198, 130, 0.72);
   box-shadow: 0 0 18px rgba(235, 198, 130, 0.35);
   pointer-events: none;
+  will-change: transform, opacity;
   animation: sealRipple 2.4s ease-out infinite;
 }
 
@@ -194,6 +197,7 @@ body.is-intro-active .scroll-wrapper {
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.48),
     0 0 18px rgba(212, 168, 92, 0.28);
+  will-change: transform;
   animation: ctaFloatGlow 2.6s ease-in-out infinite;
 }
 
@@ -206,14 +210,15 @@ body.is-intro-active .scroll-wrapper {
 .intro-cover__cta-shimmer {
   position: absolute;
   top: 0;
-  left: -120%;
+  left: 0;
   width: 70%;
   height: 100%;
   background: linear-gradient(90deg,
       transparent 0%,
       rgba(255, 232, 186, 0.28) 50%,
       transparent 100%);
-  transform: skewX(-20deg);
+  transform: translate3d(-180%, 0, 0) skewX(-20deg);
+  will-change: transform;
   animation: ctaShimmer 3.2s ease-in-out infinite;
   pointer-events: none;
 }
@@ -250,11 +255,11 @@ body.is-intro-active .scroll-wrapper {
 
   0%,
   45% {
-    left: -120%;
+    transform: translate3d(-180%, 0, 0) skewX(-20deg);
   }
 
   100% {
-    left: 160%;
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
   }
 }
 
@@ -336,8 +341,20 @@ body.is-intro-active .scroll-wrapper {
   outline: none;
 }
 
-.music-btn.is-playing {
-  animation: musicPulse 2.4s ease-in-out infinite;
+.music-btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(218, 182, 116, 0.55);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+.music-btn.is-playing::before {
+  will-change: transform, opacity;
+  animation: musicPulse 2.4s ease-out infinite;
 }
 
 .music-btn.is-muted {
@@ -355,18 +372,15 @@ body.is-intro-active .scroll-wrapper {
 }
 
 @keyframes musicPulse {
-
-  0%,
-  100% {
-    box-shadow:
-      0 4px 14px rgba(24, 3, 5, 0.36),
-      0 0 0 0 rgba(218, 182, 116, 0.35);
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
   }
 
-  50% {
-    box-shadow:
-      0 4px 14px rgba(24, 3, 5, 0.36),
-      0 0 0 7px rgba(218, 182, 116, 0);
+  75%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
   }
 }
 
@@ -785,9 +799,9 @@ html.has-motion [data-couple-stage="hero"] .pair-amp {
 html.has-motion [data-couple-stage="hero"] .couple-pair:first-of-type .name-item:first-child { transition-delay: 0s; }
 html.has-motion [data-couple-stage="hero"] .couple-pair:first-of-type .pair-amp { transition-delay: 0.14s; }
 html.has-motion [data-couple-stage="hero"] .couple-pair:first-of-type .name-item:last-child { transition-delay: 0.26s; }
-html.has-motion [data-couple-stage="hero"] .couple-pair:last-of-type .name-item:first-child { transition-delay: 0.42s; }
-html.has-motion [data-couple-stage="hero"] .couple-pair:last-of-type .pair-amp { transition-delay: 0.54s; }
-html.has-motion [data-couple-stage="hero"] .couple-pair:last-of-type .name-item:last-child { transition-delay: 0.66s; }
+html.has-motion [data-couple-stage="hero"] .couple-pair:nth-of-type(2) .name-item:first-child { transition-delay: 0.42s; }
+html.has-motion [data-couple-stage="hero"] .couple-pair:nth-of-type(2) .pair-amp { transition-delay: 0.54s; }
+html.has-motion [data-couple-stage="hero"] .couple-pair:nth-of-type(2) .name-item:last-child { transition-delay: 0.66s; }
 
 html.has-motion [data-couple-stage="hero"].is-names-visible .name-item,
 html.has-motion [data-couple-stage="hero"].is-names-visible .pair-amp {
@@ -806,8 +820,8 @@ html.has-motion [data-couple-stage="card"] .couple-pair:first-of-type .pair-amp 
              scale(calc(0.94 + var(--p-pair-1, 1) * 0.06));
 }
 
-html.has-motion [data-couple-stage="card"] .couple-pair:last-of-type .name-item,
-html.has-motion [data-couple-stage="card"] .couple-pair:last-of-type .pair-amp {
+html.has-motion [data-couple-stage="card"] .couple-pair:nth-of-type(2) .name-item,
+html.has-motion [data-couple-stage="card"] .couple-pair:nth-of-type(2) .pair-amp {
   opacity: var(--p-pair-2, 1);
   filter: blur(5px);
   transition: filter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
@@ -843,7 +857,7 @@ html.has-motion [data-couple-stage].is-gold-sweep .name-item {
   animation: foilGoldSweep 1.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
-html.has-motion [data-couple-stage].is-gold-sweep .couple-pair:last-of-type .name-item {
+html.has-motion [data-couple-stage].is-gold-sweep .couple-pair:nth-of-type(2) .name-item {
   animation-delay: 0.18s;
 }
 
@@ -1503,7 +1517,7 @@ html.has-motion .btn-closing-share svg {
   .intro-cover__seal-pulse,
   .intro-cover__cta,
   .intro-cover__cta-shimmer,
-  .music-btn.is-playing,
+  .music-btn.is-playing::before,
   .floral-corner--top-left .floral-corner__img,
   .floral-corner--top-right .floral-corner__img {
     transition: none;

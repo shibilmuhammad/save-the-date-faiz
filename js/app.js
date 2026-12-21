@@ -712,15 +712,31 @@
 
     let lastTime = performance.now();
     let lastDraw = 0;
-    function tick(now) {
-      if (document.hidden || document.body.classList.contains("is-intro-active")) {
-        lastTime = now;
-        requestAnimationFrame(tick);
-        return;
+    let rafId = null;
+
+    function shouldRun() {
+      return !document.hidden && !document.body.classList.contains("is-intro-active");
+    }
+
+    function stop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
+    }
+
+    function start() {
+      if (rafId !== null || !shouldRun()) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      rafId = null;
+      if (!shouldRun()) return;
 
       if (now - lastDraw < 32) {
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
         return;
       }
       lastDraw = now;
@@ -757,10 +773,15 @@
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     }
 
-    requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", () => {
+      if (shouldRun()) start();
+      else stop();
+    });
+    document.addEventListener("invite:entered", start);
+    start();
   }
 
   function setupScratchCard() {
@@ -775,12 +796,15 @@
     let drawing = false;
     let revealed = false;
     let strokeCount = 0;
+    let lastFoilW = 0;
 
-    function paintFoil() {
+    function paintFoil(force) {
       if (revealed) return;
       const rect = box.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
+      if (!force && lastFoilW === w) return;
+      lastFoilW = w;
       canvas.width = w;
       canvas.height = h;
 
@@ -839,8 +863,8 @@
       }
     }
 
-    paintFoil();
-    window.addEventListener("resize", paintFoil, { passive: true });
+    paintFoil(true);
+    window.addEventListener("resize", () => paintFoil(false), { passive: true });
 
     canvas.addEventListener("pointerdown", (e) => {
       drawing = true;
@@ -899,7 +923,16 @@
     }
 
     update();
-    setInterval(update, 1000);
+    let timerId = setInterval(update, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearInterval(timerId);
+        timerId = null;
+      } else {
+        update();
+        if (!timerId) timerId = setInterval(update, 1000);
+      }
+    });
   }
 
   function setupCalendarButton(config) {
@@ -1113,6 +1146,7 @@
       entered = true;
 
       document.body.classList.remove("is-intro-active");
+      document.dispatchEvent(new Event("invite:entered"));
       if (firstPage) {
         firstPage.classList.add("is-visible");
         firstPage.querySelectorAll("[data-anim]").forEach((el) => {
@@ -1165,17 +1199,21 @@
       video.load();
     }
 
-    // Defer video buffering until page finishes critical first paint / load
+    // Pre-buffer opening video once critical first paint finishes for instant playback
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(conn && conn.saveData);
+    function warmVideoAfterLoad() {
+      const doWarm = () => attachVideoSource(!saveData);
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(doWarm, { timeout: 900 });
+      } else {
+        setTimeout(doWarm, 450);
+      }
+    }
     if (document.readyState === "complete") {
-      setTimeout(() => attachVideoSource(false), 1200);
+      warmVideoAfterLoad();
     } else {
-      window.addEventListener(
-        "load",
-        () => {
-          setTimeout(() => attachVideoSource(false), 1200);
-        },
-        { once: true }
-      );
+      window.addEventListener("load", warmVideoAfterLoad, { once: true });
     }
 
     // Warm video buffer on initial touch/pointer over envelope
@@ -1192,16 +1230,28 @@
       }
 
       attachVideoSource(true);
-      cover.classList.add("is-hidden");
       if (controls) controls.hidden = false;
 
       // Keep video audio muted and play the background MP3 track instead
       video.muted = true;
       if (bgAudio) bgAudio.start();
 
+      // Hide poster only after the first video frame begins playing (prevents black-frame flash)
+      let coverHidden = false;
+      const hideCover = () => {
+        if (coverHidden) return;
+        coverHidden = true;
+        cover.classList.add("is-hidden");
+      };
+      video.addEventListener("playing", hideCover, { once: true });
+      setTimeout(hideCover, 220);
+
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => enterSite(true));
+        playPromise.catch(() => {
+          hideCover();
+          enterSite(true);
+        });
       }
     }
 
