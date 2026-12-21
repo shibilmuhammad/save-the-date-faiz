@@ -124,8 +124,8 @@ const WEDDING_CONFIG = {
     },
     scratch: {
       heading: "A SECRET FOR YOU",
-      buttonLabel: "SCRATCH TO REVEAL",
-      caption: "✦ SCRATCH TO REVEAL OUR WEDDING DATE ✦",
+      buttonLabel: "REVEAL DATE",
+      caption: "✦ RUB WITH YOUR FINGER TO REVEAL OUR DATE ✦",
     },
     countdown: {
       heading: "COUNTING DOWN",
@@ -146,27 +146,6 @@ const WEDDING_CONFIG = {
       openMapLabel: "Open in Maps",
       directionsLabel: "DIRECTIONS →",
       calendarLabel: "ADD TO CALENDAR",
-    },
-    contact: {
-      heading: "CONTACT",
-      phones: [
-        {
-          display: "+91 96864 84511",
-          tel: "+919686484511",
-          subtitle: "FOR ANY ENQUIRIES",
-        },
-        {
-          display: "+91 70222 60437",
-          tel: "+917022260437",
-          subtitle: "FOR ANY ENQUIRIES",
-        },
-      ],
-      whatsapp: {
-        title: "WhatsApp",
-        subtitle: "SEND YOUR WISHES & DUAS",
-        number: "919686484511",
-        buttonLabel: "MESSAGE →",
-      },
     },
     closing: {
       duaHeading: "A DUA FOR THE NEWLYWEDS",

@@ -1518,6 +1518,7 @@ html.has-motion .btn-closing-share svg {
   .intro-cover__cta,
   .intro-cover__cta-shimmer,
   .music-btn.is-playing::before,
+  .scratch-box__hint,
   .floral-corner--top-left .floral-corner__img,
   .floral-corner--top-right .floral-corner__img {
     transition: none;
@@ -1742,19 +1743,25 @@ html.has-motion .btn-closing-share svg {
 .scratch-box {
   position: relative;
   width: 100%;
-  min-height: 142px;
-  border-radius: 10px;
-  border: 1px solid rgba(194, 155, 89, 0.48);
-  background: linear-gradient(135deg, #f8efe4 0%, #efe1d1 100%);
+  min-height: 158px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(182, 138, 66, 0.72);
+  background: radial-gradient(circle at 50% 40%, #fffaf3 0%, #f4e7d6 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(86, 13, 19, 0.08),
+    0 6px 18px rgba(72, 42, 14, 0.14);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 
 .scratch-box__secret {
-  padding: 18px 14px;
+  padding: 20px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1764,8 +1771,8 @@ html.has-motion .btn-closing-share svg {
 
 .scratch-box__eyebrow {
   font-family: var(--font-display);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
@@ -1774,7 +1781,7 @@ html.has-motion .btn-closing-share svg {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 600;
-  font-size: clamp(1.55rem, 5.8vw, 1.92rem);
+  font-size: clamp(1.65rem, 6.2vw, 2.05rem);
   color: var(--burgundy);
   line-height: 1.15;
 }
@@ -1782,7 +1789,7 @@ html.has-motion .btn-closing-share svg {
 .scratch-box__sub {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   color: var(--ink);
 }
 
@@ -1799,47 +1806,82 @@ html.has-motion .btn-closing-share svg {
   width: 100%;
   height: 100%;
   z-index: 2;
-  cursor: crosshair;
+  cursor: grab;
   touch-action: none;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s ease;
+}
+
+.scratch-box__canvas:active {
+  cursor: grabbing;
+}
+
+.scratch-box__flakes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
 }
 
 .scratch-box.is-revealed .scratch-box__canvas {
   opacity: 0;
+  transform: scale(1.03);
   pointer-events: none;
 }
 
-.scratch-box__cta {
+.scratch-box.is-revealed .scratch-box__secret {
+  animation: scratchSecretPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes scratchSecretPop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.scratch-box__hint {
   position: relative;
   z-index: 3;
-  appearance: none;
-  border: 1px solid rgba(255, 244, 224, 0.45);
-  background: linear-gradient(135deg, #c6a058 0%, #aa8039 100%);
-  color: #fff9f0;
+  pointer-events: none;
+  border: 1px solid rgba(255, 245, 224, 0.65);
+  background: rgba(68, 12, 18, 0.72);
+  color: #fff6e6;
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  padding: 9px 18px;
+  letter-spacing: 0.2em;
+  padding: 8px 16px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(96, 66, 22, 0.24);
-  transition: opacity 0.35s ease, transform 0.2s ease;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(42, 16, 8, 0.28);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  animation: scratchHintPulse 2.4s ease-in-out infinite;
 }
 
-.scratch-box__cta:hover,
-.scratch-box__cta:focus-visible {
-  transform: translateY(-1px);
-  outline: none;
+@keyframes scratchHintPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
 }
 
-.scratch-box.is-scratched .scratch-box__cta,
-.scratch-box.is-revealed .scratch-box__cta {
+.scratch-box.is-scratched .scratch-box__hint,
+.scratch-box.is-revealed .scratch-box__hint {
   opacity: 0;
-  pointer-events: none;
+  transform: scale(0.9);
+  animation: none;
 }
 
 .scratch-caption {
@@ -1847,6 +1889,35 @@ html.has-motion .btn-closing-share svg {
   font-size: 0.56rem;
   letter-spacing: 0.16em;
   color: var(--ink-muted);
+}
+
+.scratch-skip-btn {
+  margin-top: 8px;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(139, 38, 48, 0.35);
+  color: var(--burgundy-soft);
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 2px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.scratch-skip-btn:hover,
+.scratch-skip-btn:focus-visible {
+  opacity: 1;
+  border-color: var(--burgundy);
+  outline: none;
+}
+
+.scratch-box.is-revealed ~ .scratch-skip-btn {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Card 3: Countdown */

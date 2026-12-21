@@ -372,16 +372,21 @@
               </div>
 
               <canvas class="scratch-box__canvas" data-scratch-canvas aria-label="Scratch surface to reveal wedding date"></canvas>
+              <canvas class="scratch-box__flakes" data-scratch-flakes aria-hidden="true"></canvas>
 
-              <button type="button" class="scratch-box__cta" data-scratch-trigger>
-                <span class="scratch-box__sparkle" aria-hidden="true">✦</span>
-                <span data-bind="cards.scratch.buttonLabel">SCRATCH TO REVEAL</span>
-              </button>
+              <div class="scratch-box__hint" aria-hidden="true">
+                <span class="scratch-box__sparkle">&#10022;</span>
+                <span>SCRATCH HERE</span>
+                <span class="scratch-box__sparkle">&#10022;</span>
+              </div>
             </div>
 
             <p class="scratch-caption" data-anim="label-up" data-bind="cards.scratch.caption">
-              ✦ SCRATCH TO REVEAL OUR WEDDING DATE ✦
+              ✦ RUB WITH YOUR FINGER TO REVEAL OUR DATE ✦
             </p>
+            <button type="button" class="scratch-skip-btn" data-scratch-trigger>
+              <span data-bind="cards.scratch.buttonLabel">REVEAL DATE</span>
+            </button>
           </div>
         </article>
 
@@ -550,53 +555,7 @@
           </div>
         </article>
 
-        <!-- Card 7: Contact -->
-        <article class="invite-card invite-card--contact reveal-card" id="card-contact">
-          <div class="invite-card__inner">
-            <div class="card-ornament" aria-hidden="true">
-              <span class="card-ornament__line"></span>
-              <span class="card-ornament__diamond"></span>
-              <span class="card-ornament__line"></span>
-            </div>
-
-            <h2 class="card-heading" data-anim="blur-up" data-bind="cards.contact.heading">
-              CONTACT
-            </h2>
-
-            <div class="contact-list" data-contact-list>
-              <div class="contact-row">
-                <div class="contact-row__info">
-                  <span class="contact-row__value">+91 96864 84511</span>
-                  <span class="contact-row__sub">FOR ANY ENQUIRIES</span>
-                </div>
-                <a class="contact-btn contact-btn--burgundy" href="tel:+919686484511">CALL &#8594;</a>
-              </div>
-
-              <div class="contact-row">
-                <div class="contact-row__info">
-                  <span class="contact-row__value">+91 70222 60437</span>
-                  <span class="contact-row__sub">FOR ANY ENQUIRIES</span>
-                </div>
-                <a class="contact-btn contact-btn--burgundy" href="tel:+917022260437">CALL &#8594;</a>
-              </div>
-
-              <div class="contact-row">
-                <div class="contact-row__info">
-                  <span class="contact-row__value">WhatsApp</span>
-                  <span class="contact-row__sub">SEND YOUR WISHES &amp; DUAS</span>
-                </div>
-                <a
-                  class="contact-btn contact-btn--gold"
-                  href="https://wa.me/919686484511"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >MESSAGE &#8594;</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 8: Closing Dark Burgundy Wax-Seal Card -->
+        <!-- Card 7: Closing Dark Burgundy Wax-Seal Card -->
         <article class="invite-card invite-card--closing reveal-card" id="card-closing">
           <div class="invite-card__inner invite-card__inner--closing">
             <div class="wax-seal" aria-hidden="true">

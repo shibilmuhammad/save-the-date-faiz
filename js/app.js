@@ -787,101 +787,294 @@
   function setupScratchCard() {
     const box = document.querySelector("[data-scratch-box]");
     const canvas = document.querySelector("[data-scratch-canvas]");
+    const flakesCanvas = document.querySelector("[data-scratch-flakes]");
     const trigger = document.querySelector("[data-scratch-trigger]");
     if (!box || !canvas) return;
 
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
+    const fCtx = flakesCanvas ? flakesCanvas.getContext("2d") : null;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let drawing = false;
     let revealed = false;
     let strokeCount = 0;
+    let lastPoint = null;
     let lastFoilW = 0;
+    let cssW = 0;
+    let cssH = 0;
+    let dpr = 1;
+    let lastVibrate = 0;
+
+    // Falling metallic foil dust/shavings + reveal sparkle burst
+    const flakes = [];
+    let flakeRaf = null;
+    const flakeColors = ["#e8ca85", "#c89b4b", "#f6e3b4", "#a97d34", "#dfb869"];
+
+    function spawnFlakes(x, y, count, burst) {
+      if (!fCtx || prefersReduced) return;
+      for (let i = 0; i < count; i++) {
+        if (flakes.length > 140) flakes.shift();
+        const angle = burst ? Math.random() * Math.PI * 2 : -Math.PI * 0.15 + (Math.random() - 0.5) * Math.PI;
+        const speed = burst ? 1.4 + Math.random() * 3.8 : 0.6 + Math.random() * 2.1;
+        flakes.push({
+          x: x + (Math.random() - 0.5) * (burst ? 24 : 26),
+          y: y + (Math.random() - 0.5) * (burst ? 24 : 18),
+          vx: Math.cos(angle) * speed * (burst ? 1.1 : 0.7),
+          vy: (burst ? Math.sin(angle) * speed - 1.2 : Math.random() * 1.4 + 0.4),
+          w: 1.8 + Math.random() * 3.2,
+          h: 1 + Math.random() * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.3,
+          life: 1,
+          decay: burst ? 0.016 + Math.random() * 0.014 : 0.028 + Math.random() * 0.022,
+          color: flakeColors[i % flakeColors.length],
+        });
+      }
+      if (flakeRaf === null) {
+        flakeRaf = requestAnimationFrame(tickFlakes);
+      }
+    }
+
+    function tickFlakes() {
+      flakeRaf = null;
+      if (!fCtx) return;
+      fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fCtx.clearRect(0, 0, cssW, cssH);
+
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.14;
+        f.vx *= 0.985;
+        f.rot += f.vrot;
+        f.life -= f.decay;
+        if (f.life <= 0 || f.y > cssH + 10) {
+          flakes.splice(i, 1);
+          continue;
+        }
+        fCtx.save();
+        fCtx.globalAlpha = Math.max(0, f.life);
+        fCtx.translate(f.x, f.y);
+        fCtx.rotate(f.rot);
+        fCtx.fillStyle = f.color;
+        fCtx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h);
+        fCtx.restore();
+      }
+
+      if (flakes.length > 0) {
+        flakeRaf = requestAnimationFrame(tickFlakes);
+      } else {
+        fCtx.clearRect(0, 0, cssW, cssH);
+      }
+    }
 
     function paintFoil(force) {
       if (revealed) return;
       const rect = box.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width));
       const h = Math.max(1, Math.floor(rect.height));
+      if (w < 10 || h < 10) return;
       if (!force && lastFoilW === w) return;
       lastFoilW = w;
-      canvas.width = w;
-      canvas.height = h;
+      cssW = w;
+      cssH = h;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, "#ede1d2");
-      grad.addColorStop(0.5, "#f5ece0");
-      grad.addColorStop(1, "#e6d6c3");
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      if (flakesCanvas) {
+        flakesCanvas.width = Math.round(w * dpr);
+        flakesCanvas.height = Math.round(h * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = grad;
+
+      // Rich brushed metallic champagne-gold foil gradient
+      const foil = ctx.createLinearGradient(0, 0, w, h);
+      foil.addColorStop(0, "#b8893c");
+      foil.addColorStop(0.22, "#e1c078");
+      foil.addColorStop(0.45, "#c5984a");
+      foil.addColorStop(0.68, "#ebd091");
+      foil.addColorStop(0.86, "#b98a3c");
+      foil.addColorStop(1, "#cfa255");
+      ctx.fillStyle = foil;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle parchment stipple texture
-      ctx.fillStyle = "rgba(181, 141, 71, 0.12)";
-      for (let i = 0; i < 90; i++) {
-        const x = ((i * 73) % 97) / 97 * w;
-        const y = ((i * 41) % 89) / 89 * h;
-        ctx.fillRect(x, y, 2, 2);
+      // Diagonal glossy foil sheen bands
+      const sheen = ctx.createLinearGradient(w * 0.15, 0, w * 0.72, h);
+      sheen.addColorStop(0, "rgba(255, 250, 232, 0)");
+      sheen.addColorStop(0.42, "rgba(255, 250, 232, 0.28)");
+      sheen.addColorStop(0.5, "rgba(255, 255, 245, 0.42)");
+      sheen.addColorStop(0.58, "rgba(255, 250, 232, 0.14)");
+      sheen.addColorStop(1, "rgba(255, 250, 232, 0)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, w, h);
+
+      // Fine horizontal brushed-metal hairlines
+      ctx.fillStyle = "rgba(92, 60, 14, 0.08)";
+      for (let y = 1; y < h; y += 3) {
+        const alpha = 0.04 + (((y * 17) % 10) / 100);
+        ctx.fillStyle = `rgba(92, 60, 14, ${alpha.toFixed(3)})`;
+        ctx.fillRect(0, y, w, 1);
       }
+
+      // Subtle foil grain & metallic glitter specks
+      for (let i = 0; i < 240; i++) {
+        const gx = ((i * 97.3) % w);
+        const gy = ((i * 53.7) % h);
+        const light = i % 2 === 0;
+        ctx.fillStyle = light
+          ? "rgba(255, 248, 224, 0.24)"
+          : "rgba(92, 58, 12, 0.16)";
+        ctx.fillRect(gx, gy, light ? 1.5 : 1, light ? 1.5 : 1);
+      }
+
+      // Delicate geometric diamond lattice embossed on the foil
+      ctx.strokeStyle = "rgba(110, 72, 16, 0.16)";
+      ctx.lineWidth = 0.75;
+      const step = 28;
+      ctx.beginPath();
+      for (let x = -h; x < w + h; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h, h);
+        ctx.moveTo(x + h, 0);
+        ctx.lineTo(x, h);
+      }
+      ctx.stroke();
+
+      // Inner foil border hairline
+      ctx.strokeStyle = "rgba(255, 246, 220, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(7, 7, w - 14, h - 14);
     }
 
     function revealAll() {
       if (revealed) return;
       revealed = true;
       box.classList.add("is-revealed");
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate([12, 24, 18]);
+        } catch (_) {}
+      }
+      spawnFlakes(cssW / 2, cssH / 2, 48, true);
     }
 
     function checkRevealProgress() {
-      if (revealed) return;
+      if (revealed || canvas.width === 0 || canvas.height === 0) return;
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       let cleared = 0;
-      const step = 16;
-      const totalSamples = Math.floor(pixels.length / (4 * step));
-      for (let i = 3; i < pixels.length; i += 4 * step) {
+      const stride = 24;
+      const totalSamples = Math.floor(pixels.length / (4 * stride));
+      for (let i = 3; i < pixels.length; i += 4 * stride) {
         if (pixels[i] < 128) cleared++;
       }
-      if (totalSamples > 0 && cleared / totalSamples >= 0.42) {
+      if (totalSamples > 0 && cleared / totalSamples >= 0.44) {
         revealAll();
       }
     }
 
-    function scratchAt(clientX, clientY) {
+    // Smooth jagged scratch stamp so fast swipes never leave dotted gaps
+    function stampScratch(fromX, fromY, toX, toY) {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "destination-out";
+
+      // Primary smooth thick ribbon connecting previous and current pointer points
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 36;
+      ctx.strokeStyle = "rgba(0,0,0,1)";
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      // Rough organic scraped flecks along the stroke edges (authentic coin feel)
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.min(18, Math.ceil(dist / 6)));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const px = fromX + dx * t;
+        const py = fromY + dy * t;
+        ctx.beginPath();
+        ctx.arc(px + (Math.random() - 0.5) * 14, py + (Math.random() - 0.5) * 14, 7 + Math.random() * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function scratchTo(clientX, clientY) {
       if (revealed) return;
       const rect = canvas.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
       box.classList.add("is-scratched");
 
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(x, y, 24, 0, Math.PI * 2);
-      ctx.fill();
+      if (!lastPoint) {
+        lastPoint = { x, y };
+      }
+
+      stampScratch(lastPoint.x, lastPoint.y, x, y);
+      const moveDist = Math.hypot(x - lastPoint.x, y - lastPoint.y);
+      lastPoint = { x, y };
+
+      spawnFlakes(x, y, moveDist > 12 ? 5 : 2, false);
+
+      const now = performance.now();
+      if (navigator.vibrate && now - lastVibrate > 55) {
+        lastVibrate = now;
+        try {
+          navigator.vibrate(4);
+        } catch (_) {}
+      }
 
       strokeCount++;
-      if (strokeCount % 10 === 0) {
+      if (strokeCount % 8 === 0) {
         checkRevealProgress();
       }
     }
 
     paintFoil(true);
     window.addEventListener("resize", () => paintFoil(false), { passive: true });
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => paintFoil(false));
+      ro.observe(box);
+    }
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (revealed) return;
+      e.preventDefault();
       drawing = true;
-      canvas.setPointerCapture(e.pointerId);
-      scratchAt(e.clientX, e.clientY);
+      lastPoint = null;
+      if (canvas.setPointerCapture) {
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      scratchTo(e.clientX, e.clientY);
     });
     canvas.addEventListener("pointermove", (e) => {
+      if (!drawing || revealed) return;
+      e.preventDefault();
+      scratchTo(e.clientX, e.clientY);
+    });
+    function endStroke() {
       if (!drawing) return;
-      scratchAt(e.clientX, e.clientY);
-    });
-    canvas.addEventListener("pointerup", () => {
       drawing = false;
+      lastPoint = null;
       checkRevealProgress();
-    });
-    canvas.addEventListener("pointercancel", () => {
-      drawing = false;
-    });
+    }
+    canvas.addEventListener("pointerup", endStroke);
+    canvas.addEventListener("pointercancel", endStroke);
 
     if (trigger) {
       trigger.addEventListener("click", revealAll);
