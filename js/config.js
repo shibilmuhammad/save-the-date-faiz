@@ -5,7 +5,7 @@
  * All three pages automatically read from this single source of truth.
  */
 const WEDDING_CONFIG = {
-  pageTitle: "Zunaid & Sharveen · Sadeed & Safreen — Save the Date",
+  pageTitle: "Faiz & Thasleena — Save the Date",
 
   introVideo: {
     enabled: true,
@@ -22,11 +22,10 @@ const WEDDING_CONFIG = {
   },
 
   couple: {
-    groomNames: ["Zunaid", "Sadeed"],
-    brideNames: ["Sharveen", "Safreen"],
+    groomNames: ["Faiz"],
+    brideNames: ["Thasleena"],
     pairs: [
-      { groom: "Zunaid", bride: "Sharveen" },
-      { groom: "Sadeed", bride: "Safreen" },
+      { groom: "Faiz", bride: "Thasleena" },
     ],
   },
 
@@ -34,21 +33,21 @@ const WEDDING_CONFIG = {
     coverHeading: "WEDDING",
     leadLine1: "together with our families",
     leadLine2: "joyfully invite you to celebrate",
-    dateFull: "Wednesday, 23 December 2026",
-    dateUppercase: "WEDNESDAY, 23 DECEMBER 2026",
-    day: "Wednesday",
-    date: "23 December 2026",
-    time: "11:00 AM",
-    dateDots: "23 · 12 · 2026",
-    isoDateTime: "2026-12-23T11:00:00+05:30",
+    dateFull: "Saturday, 9 January 2027",
+    dateUppercase: "SATURDAY, 9 JANUARY 2027",
+    day: "Saturday",
+    date: "9 January 2027",
+    time: "12:00 PM",
+    dateDots: "09 · 01 · 2027",
+    isoDateTime: "2027-01-09T12:00:00+05:30",
     durationHours: 4,
   },
 
   venue: {
-    name: "Zara Convention Centre",
-    address: "Ganjimata, Kaikamba",
-    mapsUrl: "https://maps.app.goo.gl/uyACWPoVnKaNwzJo9?g_st=ic",
-    mapsEmbedUrl: "https://www.google.com/maps?q=Zara+Convention+Centre,+Ganjimata,+Kaikamba&output=embed",
+    name: "Tusker Auditorium",
+    address: "Vellila",
+    mapsUrl: "https://maps.app.goo.gl/1ASeNkm8FuKeHcae9?g_st=iw",
+    mapsEmbedUrl: "https://www.google.com/maps?q=Tusker+Auditorium,+Vellila,+Mankada,+Kerala&output=embed",
     mapsLabel: "Open in Google Maps",
   },
 
@@ -60,7 +59,7 @@ const WEDDING_CONFIG = {
       // Built from the provided venue & event details; update here when additional details are provided
       heading: "VENUE & LOCATION",
       subLabel: "Join us at",
-      scheduleNote: "Wednesday, 23 December 2026 · 11:00 AM",
+      scheduleNote: "Saturday, 9 January 2027 · 12:00 PM",
     },
   },
 
